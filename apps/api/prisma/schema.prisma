@@ -1,0 +1,185 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String    @id @default(uuid())
+  email          String    @unique
+  passwordHash   String
+  username       String    @unique
+  createdAt      DateTime  @default(now())
+  profile        Profile?
+  posts          Post[]
+  stories        Story[]
+  likes          Like[]
+  comments       Comment[]
+  refreshTokens  RefreshToken[]
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  createdAt DateTime @default(now())
+  revokedAt DateTime?
+}
+
+model Profile {
+  id          String   @id @default(uuid())
+  displayName String
+  bio         String?
+  avatarUrl   String?
+  coverUrl    String?
+  user        User     @relation(fields: [userId], references: [id])
+  userId      String   @unique
+}
+
+model Follow {
+  id          String   @id @default(uuid())
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+}
+
+model Post {
+  id          String     @id @default(uuid())
+  caption     String?
+  createdAt   DateTime   @default(now())
+  user        User       @relation(fields: [userId], references: [id])
+  userId      String
+  media       PostMedia[]
+  likes       Like[]
+  comments    Comment[]
+  hashtags    PostHashtag[]
+  originalId  String?
+  original    Post?      @relation("Remix", fields: [originalId], references: [id])
+  remixes     Post[]     @relation("Remix")
+}
+
+model PostMedia {
+  id        String @id @default(uuid())
+  url       String
+  type      String
+  post      Post   @relation(fields: [postId], references: [id])
+  postId    String
+}
+
+model Like {
+  id     String @id @default(uuid())
+  user   User   @relation(fields: [userId], references: [id])
+  userId String
+  post   Post   @relation(fields: [postId], references: [id])
+  postId String
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  body      String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  post      Post     @relation(fields: [postId], references: [id])
+  postId    String
+}
+
+model Story {
+  id        String       @id @default(uuid())
+  createdAt DateTime     @default(now())
+  expiresAt DateTime
+  user      User         @relation(fields: [userId], references: [id])
+  userId    String
+  media     StoryMedia[]
+  views     StoryView[]
+  reactions StoryReaction[]
+}
+
+model StoryMedia {
+  id      String @id @default(uuid())
+  url     String
+  story   Story  @relation(fields: [storyId], references: [id])
+  storyId String
+}
+
+model StoryView {
+  id      String @id @default(uuid())
+  userId  String
+  story   Story  @relation(fields: [storyId], references: [id])
+  storyId String
+}
+
+model StoryReaction {
+  id      String @id @default(uuid())
+  emoji   String
+  userId  String
+  story   Story  @relation(fields: [storyId], references: [id])
+  storyId String
+}
+
+model Hashtag {
+  id    String       @id @default(uuid())
+  name  String       @unique
+  posts PostHashtag[]
+}
+
+model PostHashtag {
+  id        String  @id @default(uuid())
+  post      Post    @relation(fields: [postId], references: [id])
+  postId    String
+  hashtag   Hashtag @relation(fields: [hashtagId], references: [id])
+  hashtagId String
+}
+
+model Challenge {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  hashtag     String
+  createdAt   DateTime @default(now())
+  submissions ChallengeSubmission[]
+}
+
+model ChallengeSubmission {
+  id          String    @id @default(uuid())
+  createdAt   DateTime  @default(now())
+  post        Post      @relation(fields: [postId], references: [id])
+  postId      String
+  challenge   Challenge @relation(fields: [challengeId], references: [id])
+  challengeId String
+}
+
+model GameSession {
+  id        String   @id @default(uuid())
+  type      String
+  prompt    String
+  resultUrl String?
+  createdAt DateTime @default(now())
+  userId    String
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  type      String
+  message   String
+  createdAt DateTime @default(now())
+  userId    String
+  readAt    DateTime?
+}
+
+model Conversation {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+}
+
+model Message {
+  id             String       @id @default(uuid())
+  body           String
+  createdAt      DateTime     @default(now())
+  conversationId String
+  senderId       String
+}
