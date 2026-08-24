@@ -124,14 +124,31 @@ export function buildApp(prisma = new PrismaClient()): FastifyInstance {
     const userId = request.user.sub as string;
     return prisma.user.findUnique({
       where: { id: userId },
-      include: { profile: true },
+      select: {
+        id: true,
+        email: true,
+        username: true,
+        createdAt: true,
+        profile: true,
+      },
     });
   });
 
   app.get('/feed', { preHandler: (app as any).authenticate }, async () => {
     const posts = await prisma.post.findMany({
       orderBy: { createdAt: 'desc' },
-      include: { media: true, user: { include: { profile: true } }, likes: true, comments: true },
+      include: {
+        media: true,
+        user: {
+          select: {
+            id: true,
+            username: true,
+            profile: true,
+          },
+        },
+        likes: true,
+        comments: true,
+      },
       take: 20,
     });
     return posts;
@@ -160,7 +177,16 @@ export function buildApp(prisma = new PrismaClient()): FastifyInstance {
     const now = new Date();
     const stories = await prisma.story.findMany({
       where: { expiresAt: { gt: now } },
-      include: { media: true, user: { include: { profile: true } } },
+      include: {
+        media: true,
+        user: {
+          select: {
+            id: true,
+            username: true,
+            profile: true,
+          },
+        },
+      },
       orderBy: { createdAt: 'desc' },
     });
     return stories;
