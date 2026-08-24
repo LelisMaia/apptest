@@ -1,12 +1,15 @@
 import { PrismaClient } from '@prisma/client';
+import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
 async function main() {
+  const passwordHash = await bcrypt.hash('demo123', 10);
+
   const demoUser = await prisma.user.create({
     data: {
       email: 'demo@sketchgram.app',
-      passwordHash: 'hashed-demo',
+      passwordHash,
       username: 'demo_artist',
       profile: {
         create: {
