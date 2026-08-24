@@ -1,0 +1,16 @@
+{
+  "name": "sketchgram",
+  "private": true,
+  "packageManager": "pnpm@9.12.2",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "pnpm --filter @sketchgram/api dev & pnpm --filter @sketchgram/mobile dev",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "build": "pnpm -r build",
+    "format": "pnpm -r format"
+  }
+}

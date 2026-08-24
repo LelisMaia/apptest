@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "SketchGram",
+    "slug": "sketchgram",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "platforms": ["ios", "android", "web"],
+    "jsEngine": "hermes",
+    "sdkVersion": "51.0.0"
+  }
+}

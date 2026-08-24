@@ -1,0 +1,10 @@
+node_modules
+pnpm-lock.yaml
+.env
+.env.local
+.DS_Store
+apps/api/dist
+apps/mobile/.expo
+apps/mobile/dist
+apps/mobile/web-build
+coverage
